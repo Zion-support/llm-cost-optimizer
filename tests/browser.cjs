@@ -1,0 +1,87 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path');
+const data=require('../scripts/locales.json');
+const links=require('../scripts/original-links.json');
+const site='https://ziontechgroup.com';
+const base=site+'/llm-cost-optimizer/';
+const url=l=>base+(l.route?'index-'+l.route+'.html':'');
+const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
+const cases=[
+ [['10000','800','400','30'],false],
+ [['10000','800','400','0'],false],
+ [['10000','800','400','100'],false],
+ [['0','800','400','30'],false],
+ [['12','7','9','12.5'],false],
+ [['','800','400','30'],true],
+ [['-12','7','9','30'],true],
+ [['10000','800','400','125'],true],
+ [['10000','800','400','200'],true],
+ [['0','800','400','200'],true],
+ [['1e308','1e308','1','20'],true],
+];
+function baseline(values){
+ const [q,i,o,h]=values.map(v=>+v||0);
+ return [[15,60],[3,15],[0.25,1.25],[0.5,0.5]].map(([a,b])=>{
+  const flat=(q*30*i*a+q*30*o*b)/1e6;
+  return [flat,flat*(1-h/100*0.8)];
+ });
+}
+async function check(){
+ const browser=await chromium.launch();
+ try{
+  for(const width of [390,1366])for(const [lang,l] of Object.entries(data)){
+   const page=await browser.newPage({viewport:{width,height:768},locale:lang==='en'?'en-US':lang});
+   const directory=site+'/zion-app-network/directory-'+l.directory+'.html';
+   const requests=[];
+   await page.route('**/*',r=>{
+    const u=r.request().url();requests.push(u);
+    if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
+    if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
+    return r.abort();
+   });
+   assert.equal((await page.goto(url(l)+'#cost-comparison')).status(),200);
+   await page.waitForFunction(()=>document.activeElement?.id==='cost-comparison',undefined,{timeout:5000});
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),url(l));
+   assert.equal(await page.locator('nav [aria-current=page]').getAttribute('hreflang'),lang);
+   assert.equal(await page.locator('form,iframe,input:not([type=number]),script[src]').count(),0);
+   assert.equal(await page.locator('#res').innerText(),'');
+   const all=await page.locator('a[href]').evaluateAll(elements=>elements.map(x=>x.getAttribute('href')));
+   for(const [target] of links)assert.equal(all.filter(x=>x===target).length,links.filter(x=>x[0]===target).length);
+   const ids=['q','ti','to','ch'];
+   for(const i of [...ids,'compare']){
+    await page.keyboard.press('Tab');
+    assert.equal(await page.locator(':focus').getAttribute('id'),i);
+   }
+   const before=requests.length;
+   for(const [j,[values,invalid]] of cases.entries()){
+    if(j)for(const [i,v] of values.entries())await page.locator('#'+ids[i]).fill(v);
+    if(!j)assert.deepEqual(await Promise.all(ids.map(i=>page.locator('#'+i).getAttribute('value'))),values);
+    await page.locator('#compare').press(j%2?'Space':'Enter');
+    const expect=baseline(values);
+    const got=await page.locator('#res tbody tr').evaluateAll(a=>a.map(x=>[x.dataset.rawMonthly,x.dataset.rawCached,[...x.cells].map(c=>c.textContent)]));
+    assert.deepEqual(got.map(r=>r.slice(0,2)),expect.map(r=>r.map(v=>Object.is(v,-0)?'-0':String(v))));
+    const formatted=v=>'$'+v.toLocaleString(lang==='en'?'en-US':lang,{maximumFractionDigits:0});
+    assert.deepEqual(got.map(r=>r[2]),expect.map((r,i)=>[l.copy[11+i],...r.map(formatted)]));
+    assert.equal(await page.locator('#input-warning').count(),Number(invalid));
+    assert.deepEqual(await page.locator('#res th').allTextContents(),l.copy.slice(8,11));
+    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth),true);
+    assert.equal(await page.locator(':focus').getAttribute('id'),'compare');
+   }
+   assert.equal(requests.length,before);
+   await page.keyboard.press('Tab');assert.equal(await page.locator(':focus').getAttribute('href'),directory);
+   await Promise.all([page.waitForURL(directory),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   await page.goBack();
+   for(const [k,v] of Object.entries(data)){
+    assert.equal(await page.locator('nav [hreflang="'+k+'"]').evaluate(e=>e.href),url(v));
+    assert.equal(await page.locator('link[rel=alternate][hreflang="'+k+'"]').getAttribute('href'),url(v));
+   }
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory));
+   console.log(lang+' '+width+'px: 11 numeric cases × four USD tiers, native keyboard, no requests during calculation, localized return OK');
+   await page.close();
+  }
+ }finally{await browser.close();}
+}
+check().catch(e=>{console.error(e);process.exitCode=1;});

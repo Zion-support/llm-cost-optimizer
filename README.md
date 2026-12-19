@@ -31,3 +31,7 @@ LLM Cost Optimizer is a free, browser-based tool from the [Zion App Network](htt
 
 ---
 Zion Tech Group · Middletown, DE · kleber@ziontechgroup.com
+
+## Local illustrative calculator
+
+The four fixed USD rate sets are examples, not current prices or quotes. The original arithmetic retains a 30-day month, rates per million tokens and the full-cost cache factor. EN, PT-BR, ES, FR and DE are native editions; no inputs are uploaded, stored or submitted. Return links lead to the same-language app directory. Regenerate with `node scripts/build.mjs` and verify with `node scripts/build.mjs --check`.

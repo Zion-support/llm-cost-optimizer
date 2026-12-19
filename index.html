@@ -1,8 +1,78 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLM Cost Optimizer | Zion Tech Group</title><meta name="description" content="Estimate monthly LLM spend across models and find savings from routing, caching and right-sizing."><style>body{margin:0;background:#080b16;color:#f8fafc;font:16px/1.6 system-ui,sans-serif}a{color:#b9a4f7;text-decoration:none}.wrap{max-width:900px;margin:auto;padding:24px}.brand{font-size:20px;font-weight:850;background:linear-gradient(90deg,#a78bfa,#f0abfc);background-clip:text;color:transparent}h1{font-size:clamp(30px,5vw,46px);letter-spacing:-.03em}label{display:block;margin:14px 0 6px;color:#aab6d0;font-size:14px}input,select{width:100%;padding:11px;border-radius:9px;border:1px solid #26324d;background:#0e1528;color:#fff;box-sizing:border-box}button{margin-top:18px;padding:12px 20px;border:0;border-radius:10px;background:#7c3aed;color:#fff;font-weight:750;cursor:pointer}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{padding:9px;border-bottom:1px solid #26324d;text-align:left;font-size:15px}.net{border-top:1px solid #26324d;margin-top:50px;padding-top:26px;color:#aab6d0}.net li{margin:6px 0}</style></head><body><div class="wrap"><a class="brand" href="https://ziontechgroup.com">Zion Tech Group</a><h1>💸 LLM Cost Optimizer</h1><p style="color:#aab6d0">Estimate monthly token spend per model and see savings from caching and smart routing. Free tool by <a href="https://ziontechgroup.com">Zion Tech Group</a>.</p><label>Requests per day</label><input id="q" type="number" value="10000"><label>Avg input tokens per request</label><input id="ti" type="number" value="800"><label>Avg output tokens per request</label><input id="to" type="number" value="400"><label>Prompt cache hit rate (%)</label><input id="ch" type="number" value="30"><button onclick="calc()">Compare models</button><div id="res"></div><div class="net"><h2>Zion AI Apps Network</h2><ul><li><a href="https://ziontechgroup.com">Zion Tech Group — Main Hub</a></li><li><a href="https://ziontechgroup.com/prompt-forge/">AI Prompt Forge</a></li><li><a href="https://ziontechgroup.com/roi-calculator/">AI ROI Calculator</a></li><li><a href="https://ziontechgroup.com/incident-runbook/">AI Incident Runbook Generator</a></li><li><a href="https://ziontechgroup.com/rag-evaluator/">RAG Evaluator</a></li><li><a href="https://orchestrator.ziontechgroup.com">AI Agent Orchestrator</a></li><li><a href="https://compliance.ziontechgroup.com">AI Compliance Auditor</a></li><li><a href="https://synthdata.ziontechgroup.com">Synthetic Data Studio</a></li><li><a href="https://edge-ai.ziontechgroup.com">Edge AI Platform</a></li><li><a href="https://quantum.ziontechgroup.com">Quantum Readiness</a></li></ul><p>Want a full FinOps-for-AI review? <a href="https://ziontechgroup.com/contact/">Talk to Zion →</a></p></div><p style="color:#8793ac;margin-top:30px">© 2026 Zion Tech Group · Prices are illustrative list prices per 1M tokens</p></div><script>const M=[['Frontier flagship (e.g. GPT-5 class)',15,60],['Mid-tier (e.g. Sonnet class)',3,15],['Small/fast (e.g. Haiku class)',0.25,1.25],['Open-weight self-hosted (infra est.)',0.5,0.5]];function calc(){const g=id=>+document.getElementById(id).value||0;const day=g('q'),hit=g('ch')/100;let h='<table><tr><th>Model tier</th><th>Monthly cost</th><th>With caching</th></tr>';M.forEach(m=>{const mo=(day*30*g('ti')*m[1]+day*30*g('to')*m[2])/1e6;const mc=mo*(1-hit*0.8);h+=`<tr><td>${m[0]}</td><td>$${mo.toLocaleString(undefined,{maximumFractionDigits:0})}</td><td>$${mc.toLocaleString(undefined,{maximumFractionDigits:0})}</td></tr>`;});h+='</table><p style="color:#aab6d0">Tip: routing simple requests to the small/fast tier plus prompt caching typically cuts spend 60–85%.</p>';document.getElementById('res').innerHTML=h;}</script>
-<section style="padding:40px 6vw;border-top:1px solid #1c2540;text-align:center">
-<h2 style="color:#4da6ff;font-size:1.2rem">Part of the Zion App Network</h2>
-<p style="color:#9fb0d0;margin-top:8px">Explore more free AI &amp; IT ops tools:</p>
-<p style="margin-top:10px;font-size:.92rem"><a href="https://ziontechgroup.com/zion-ai-quote-builder/" style="color:#4da6ff;text-decoration:none">AI Quote Builder</a> · <a href="https://ziontechgroup.com/zion-ai-ticket-triage/" style="color:#4da6ff;text-decoration:none">AI Ticket Triage</a> · <a href="https://ziontechgroup.com/zion-ai-spare-parts-matcher/" style="color:#4da6ff;text-decoration:none">Spare Parts Matcher</a> · <a href="https://ziontechgroup.com/zion-ai-field-dispatch-optimizer/" style="color:#4da6ff;text-decoration:none">Field Dispatch Optimizer</a> · <a href="https://ziontechgroup.com/zion-ai-rma-tracker/" style="color:#4da6ff;text-decoration:none">RMA Tracker</a> · <a href="https://ziontechgroup.com/zion-ai-agent-marketplace/" style="color:#4da6ff;text-decoration:none">Agent Marketplace</a> · <a href="https://ziontechgroup.com/zion-app-network/" style="color:#4da6ff;text-decoration:none">Apps Directory</a> · </p>
-<p style="margin-top:14px"><a href="https://ziontechgroup.com/en/plans/" style="color:#4da6ff">Plans &amp; Pricing</a> · <a href="https://ziontechgroup.com/discovery/" style="color:#4da6ff">Free Discovery</a> · <a href="https://ziontechgroup.com/" style="color:#4da6ff">ziontechgroup.com</a></p>
-</section>
-</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Cost Optimizer | Zion Tech Group</title>
+<meta name="description" content="Compare four fictional USD rate sets over 30 days. Rates are sample inputs, not current provider prices or a quote. The simplified cache adjustment applies to the full modeled cost; it does not forecast actual savings.">
+<link rel="canonical" href="https://ziontechgroup.com/llm-cost-optimizer/">
+<link rel="alternate" hreflang="en" href="https://ziontechgroup.com/llm-cost-optimizer/">
+<link rel="alternate" hreflang="pt-BR" href="https://ziontechgroup.com/llm-cost-optimizer/index-pt-br.html">
+<link rel="alternate" hreflang="es" href="https://ziontechgroup.com/llm-cost-optimizer/index-es.html">
+<link rel="alternate" hreflang="fr" href="https://ziontechgroup.com/llm-cost-optimizer/index-fr.html">
+<link rel="alternate" hreflang="de" href="https://ziontechgroup.com/llm-cost-optimizer/index-de.html">
+<link rel="alternate" hreflang="x-default" href="https://ziontechgroup.com/llm-cost-optimizer/">
+<style>body{margin:auto;max-width:900px;padding:clamp(18px,4vw,32px);background:#080b16;color:#f8fafc;font:16px/1.55 system-ui,sans-serif;overflow-wrap:anywhere}a{color:#cfb9ff}nav{display:flex;flex-wrap:wrap;gap:8px 15px}nav [aria-current]{font-weight:700}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #cbbaff;outline-offset:4px}label{display:block;margin:12px 0}input{padding:8px;display:block;box-sizing:border-box;max-width:100%}button{border:0;border-radius:7px;background:#7043c7;color:#fff;padding:.65rem 1rem;font:inherit}table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:20px}th,td{padding:.55rem;text-align:left;border-bottom:1px solid #627081}th:first-child{width:44%}.net{margin-top:26px;border-top:1px solid #627081}</style>
+</head>
+<body>
+<header><a href="https://ziontechgroup.com">Zion Tech Group</a><h1>LLM Cost Optimizer</h1><p>Compare four fictional USD rate sets over 30 days. Rates are sample inputs, not current provider prices or a quote. The simplified cache adjustment applies to the full modeled cost; it does not forecast actual savings. <a href="https://ziontechgroup.com">Zion Tech Group</a></p><nav aria-label="Language"><a href="./" hreflang="en" lang="en" aria-current="page">English</a><a href="./index-pt-br.html" hreflang="pt-BR" lang="pt-BR">Português (Brasil)</a><a href="./index-es.html" hreflang="es" lang="es">Español</a><a href="./index-fr.html" hreflang="fr" lang="fr">Français</a><a href="./index-de.html" hreflang="de" lang="de">Deutsch</a></nav></header>
+<main><section aria-labelledby="cost-comparison"><h2 id="cost-comparison" tabindex="-1">Illustrative model cost comparison</h2>
+<label for="q">Requests per day<input id="q" type="number" value="10000"></label>
+<label for="ti">Average input tokens per request<input id="ti" type="number" value="800"></label>
+<label for="to">Average output tokens per request<input id="to" type="number" value="400"></label>
+<label for="ch">Prompt cache hit rate (%)<input id="ch" type="number" value="30"></label>
+<button id="compare" type="button">Compare models</button><div id="res" role="status" aria-live="polite" data-headers="[&quot;Model tier&quot;,&quot;Monthly estimate (USD)&quot;,&quot;With modeled caching (USD)&quot;]" data-models="[&quot;High-end model (e.g., GPT-5 class)&quot;,&quot;Mid-tier model (e.g., Sonnet class)&quot;,&quot;Small or fast model (e.g., Haiku class)&quot;,&quot;Self-hosted open-weight model (infrastructure example)&quot;]" data-warning="Input warning: enter non-negative traffic and token values, and a cache hit rate from 0 to 100. Raw results from invalid inputs are not usable for planning."></div></section>
+<p><a id="directory-return" href="https://ziontechgroup.com/zion-app-network/directory-en.html" hreflang="en">Back to the app directory</a></p>
+<section class="net"><h2>Related resources</h2><ul>
+<li><a href="https://ziontechgroup.com" lang="en">Zion Tech Group — Main Hub</a></li>
+<li><a href="https://ziontechgroup.com/prompt-forge/" lang="en">AI Prompt Forge</a></li>
+<li><a href="https://ziontechgroup.com/roi-calculator/" lang="en">AI ROI Calculator</a></li>
+<li><a href="https://ziontechgroup.com/incident-runbook/" lang="en">AI Incident Runbook Generator</a></li>
+<li><a href="https://ziontechgroup.com/rag-evaluator/" lang="en">RAG Evaluator</a></li>
+<li><a href="https://orchestrator.ziontechgroup.com" lang="en">AI Agent Orchestrator</a></li>
+<li><a href="https://compliance.ziontechgroup.com" lang="en">AI Compliance Auditor</a></li>
+<li><a href="https://synthdata.ziontechgroup.com" lang="en">Synthetic Data Studio</a></li>
+<li><a href="https://edge-ai.ziontechgroup.com" lang="en">Edge AI Platform</a></li>
+<li><a href="https://quantum.ziontechgroup.com" lang="en">Quantum Readiness</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-quote-builder/" lang="en">AI Quote Builder</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-ticket-triage/" lang="en">AI Ticket Triage</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-spare-parts-matcher/" lang="en">Spare Parts Matcher</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-field-dispatch-optimizer/" lang="en">Field Dispatch Optimizer</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-rma-tracker/" lang="en">RMA Tracker</a></li>
+<li><a href="https://ziontechgroup.com/zion-ai-agent-marketplace/" lang="en">Agent Marketplace</a></li>
+<li><a href="https://ziontechgroup.com/zion-app-network/" lang="en">Apps Directory</a></li>
+</ul><p><a href="https://ziontechgroup.com/contact/">Talk to Zion</a> · <a href="https://ziontechgroup.com/en/plans/" hreflang="en">Plans &amp; Pricing (English)</a> · <a href="https://ziontechgroup.com/discovery/" hreflang="pt-BR">Free online Discovery (Portuguese)</a> · <a href="https://ziontechgroup.com/">ziontechgroup.com</a></p></section></main>
+<script>(() => {
+ const d=document;
+ const box=d.getElementById('res');
+ const tables=[[15,60],[3,15],[0.25,1.25],[0.5,0.5]];
+ const models=JSON.parse(box.dataset.models), headers=JSON.parse(box.dataset.headers);
+ const g=id=>+d.getElementById(id).value||0;
+ const lang=d.documentElement.lang;
+ const number=n=>n.toLocaleString(lang==='en'?undefined:lang,{maximumFractionDigits:0});
+ const cell=(row,tag,s)=>{const c=d.createElement(tag);c.textContent=s;row.append(c);return c;};
+ d.getElementById('compare').addEventListener('click',()=>{
+  const day=g('q'),hit=g('ch')/100;
+  let invalid=['q','ti','to','ch'].some(id=>d.getElementById(id).value===''||!Number.isFinite(g(id))||g(id)<0)||g('ch')>100;
+  const table=d.createElement('table');
+  const header=table.createTHead().insertRow();
+  headers.forEach(s=>cell(header,'th',s).scope='col');
+  const body=table.createTBody();
+  tables.forEach((m,i)=>{
+   // Original 30-day, per-million pricing and 80% cache arithmetic.
+   const mo=(day*30*g('ti')*m[0]+day*30*g('to')*m[1])/1e6;
+   const mc=mo*(1-hit*0.8);
+   if(!Number.isFinite(mo)||!Number.isFinite(mc))invalid=true;
+   const raw=v=>Object.is(v,-0)?'-0':String(v);
+   const row=body.insertRow();
+   row.dataset.rawMonthly=raw(mo);
+   row.dataset.rawCached=raw(mc);
+   cell(row,'td',models[i]);cell(row,'td','$'+number(mo));cell(row,'td','$'+number(mc));
+  });
+  box.replaceChildren();
+  if(invalid){const caution=d.createElement('p');caution.id='input-warning';caution.textContent=box.dataset.warning;box.append(caution);}
+  box.append(table);
+ });
+})();</script>
+</body>
+</html>
