@@ -1,0 +1,24 @@
+name: Static LLM cost localization QA
+"on":
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify generated pages
+        run: node scripts/build.mjs --check
+      - name: Install pinned browser test tooling
+        run: |
+          npm install --no-save --ignore-scripts playwright@1.61.1
+          npx playwright install --with-deps chromium
+      - name: Exercise five languages with native keyboard navigation
+        run: node tests/browser.cjs
