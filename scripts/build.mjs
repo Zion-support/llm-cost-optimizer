@@ -14,7 +14,8 @@ for(const [lang,l] of Object.entries(data)){
  const [m1,m2,m3,m4,invalid,language,dir,related,contact,plans,discovery]=tail;
  const seo=Object.entries(data).map(([k,v])=>'<link rel="alternate" hreflang="'+k+'" href="'+base+route(v)+'">');
  const nav=Object.entries(data).map(([k,v])=>'<a href="./'+route(v)+'" hreflang="'+k+'" lang="'+k+'"'+(k===lang?' aria-current="page"':'')+'>'+esc(v.language)+'</a>');
- const exact=(i,label,attr='')=>'<a href="'+original[i][0]+'"'+attr+'>'+esc(label??original[i][1])+'</a>';
+ const exact=(i,label,attr='',href=original[i][0])=>'<a href="'+href+'"'+attr+'>'+esc(label??original[i][1])+'</a>';
+ const discoveryHref=lang==='pt-BR'?original[21][0]:site+'/'+lang+'/discovery/';
  const rest=original.slice(2,12).map((_,i)=>'<li>'+exact(i+2,undefined,' lang="en"')+'</li>');
  const related2=original.slice(13,20).map((_,i)=>'<li>'+exact(i+13,undefined,' lang="en"')+'</li>');
  const attrs=Object.entries({headers:JSON.stringify([model,monthly,cached]),models:JSON.stringify([m1,m2,m3,m4]),warning:invalid}).map(([k,v])=>'data-'+k+'="'+esc(v)+'"').join(' ');
@@ -24,7 +25,7 @@ for(const [lang,l] of Object.entries(data)){
  '<main><section aria-labelledby="cost-comparison"><h2 id="cost-comparison" tabindex="-1">'+esc(heading)+'</h2>',label(q,'q','10000'),label(ti,'ti','800'),label(to,'to','400'),label(ch,'ch','30'),
  '<button id="compare" type="button">'+esc(run)+'</button><div id="res" role="status" aria-live="polite" '+attrs+'></div></section>',
  '<p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+esc(dir)+'</a></p>',
- '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="en"')+' · '+exact(21,discovery,' hreflang="pt-BR"')+' · '+exact(22)+'</p></section></main>',
+ '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="en"')+' · '+exact(21,discovery,' hreflang="'+lang+'"',discoveryHref)+' · '+exact(22)+'</p></section></main>',
  '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);
  if(process.argv.includes('--check')){if(readFileSync(out,'utf8')!==html)throw Error('Regenerate '+out.pathname);}else writeFileSync(out,html);
