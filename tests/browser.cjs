@@ -6,6 +6,7 @@ const links=require('../scripts/original-links.json');
 const site='https://ziontechgroup.com';
 const base=site+'/llm-cost-optimizer/';
 const url=l=>base+(l.route?'index-'+l.route+'.html':'');
+const discoveryPaths={en:'/en/discovery/','pt-BR':'/discovery/',es:'/es/discovery/',fr:'/fr/discovery/',de:'/de/discovery/'};
 const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
 const cases=[
  [['10000','800','400','30'],false],
@@ -33,10 +34,14 @@ async function check(){
   for(const width of [390,1366])for(const [lang,l] of Object.entries(data)){
    const page=await browser.newPage({viewport:{width,height:768},locale:lang==='en'?'en-US':lang});
    const directory=site+'/zion-app-network/directory-'+l.directory+'.html';
+   const originalDiscovery=site+'/discovery/';
+   const discovery=site+discoveryPaths[lang];
    const requests=[];
    await page.route('**/*',r=>{
     const u=r.request().url();requests.push(u);
+    if(r.request().method()!=='GET')return r.abort();
     if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
+    if(u===discovery)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery stub</h1></main></html>'});
     if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
     return r.abort();
    });
@@ -48,7 +53,9 @@ async function check(){
    assert.equal(await page.locator('form,iframe,input:not([type=number]),script[src]').count(),0);
    assert.equal(await page.locator('#res').innerText(),'');
    const all=await page.locator('a[href]').evaluateAll(elements=>elements.map(x=>x.getAttribute('href')));
-   for(const [target] of links)assert.equal(all.filter(x=>x===target).length,links.filter(x=>x[0]===target).length);
+   const expectedLinks=links.map(([target])=>target===originalDiscovery?discovery:target);
+   for(const target of expectedLinks)assert.equal(all.filter(x=>x===target).length,expectedLinks.filter(x=>x===target).length);
+   if(lang!=='pt-BR')assert.equal(all.includes(originalDiscovery),false);
    const ids=['q','ti','to','ch'];
    for(const i of [...ids,'compare']){
     await page.keyboard.press('Tab');
@@ -80,6 +87,18 @@ async function check(){
    }
    assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory));
    console.log(lang+' '+width+'px: 11 numeric cases × four USD tiers, native keyboard, no requests during calculation, localized return OK');
+   const plans=page.locator('a[href="'+site+'/en/plans/"]');
+   assert.equal(await plans.getAttribute('hreflang'),'en');
+   const discoveryLink=page.locator('a[href="'+discovery+'"]');
+   assert.equal(await discoveryLink.innerText(),l.copy.at(-1));
+   assert.equal(await discoveryLink.getAttribute('hreflang'),lang);
+   await plans.press('Tab');
+   assert.equal(await page.locator(':focus').getAttribute('href'),discovery);
+   await Promise.all([page.waitForURL(discovery),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===discovery));
+   console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
    await page.close();
   }
  }finally{await browser.close();}
