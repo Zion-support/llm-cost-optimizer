@@ -25,6 +25,7 @@ for(const [lang,l] of Object.entries(data)){
  '<main><section aria-labelledby="cost-comparison"><h2 id="cost-comparison" tabindex="-1">'+esc(heading)+'</h2>',label(q,'q','10000'),label(ti,'ti','800'),label(to,'to','400'),label(ch,'ch','30'),
  '<button id="compare" type="button">'+esc(run)+'</button><div id="res" role="status" aria-live="polite" '+attrs+'></div></section>',
  '<p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+esc(dir)+'</a></p>',
+ '<p><a id="cloud-cost-return" href="'+site+'/cloud-cost-estimator/'+route(l)+'#estimator-title" hreflang="'+lang+'">'+esc(l.cloudReturn)+'</a>. '+esc(l.cloudCostNote)+'</p>',
  '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="en"')+' · '+exact(21,discovery,' hreflang="'+lang+'"',discoveryHref)+' · '+exact(22)+'</p></section></main>',
  '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);

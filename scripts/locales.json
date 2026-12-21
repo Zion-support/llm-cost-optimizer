@@ -2,6 +2,8 @@
   "en": {
     "route": "",
     "directory": "en",
+    "cloudReturn": "Back to the cloud cost estimator",
+    "cloudCostNote": "Estimate infrastructure separately. Add those costs only if they are not already included in your model or hosting price.",
     "language": "English",
     "copy": [
       "LLM Cost Optimizer",
@@ -31,6 +33,8 @@
   "pt-BR": {
     "route": "pt-br",
     "directory": "pt",
+    "cloudReturn": "Voltar ao estimador de custo de nuvem",
+    "cloudCostNote": "Estime a infraestrutura separadamente. Some esse custo só se ele não estiver incluído no preço do modelo ou da hospedagem.",
     "language": "Português (Brasil)",
     "copy": [
       "Comparador de custos de LLM",
@@ -60,6 +64,8 @@
   "es": {
     "route": "es",
     "directory": "es",
+    "cloudReturn": "Volver al estimador de costes en la nube",
+    "cloudCostNote": "Estima la infraestructura por separado. Suma ese coste solo si no está incluido en el precio del modelo o del alojamiento.",
     "language": "Español",
     "copy": [
       "Comparador de costes de LLM",
@@ -89,6 +95,8 @@
   "fr": {
     "route": "fr",
     "directory": "fr",
+    "cloudReturn": "Revenir à l’estimateur de coûts cloud",
+    "cloudCostNote": "Estimez séparément le coût de l’infrastructure. Ajoutez-le uniquement s’il n’est pas déjà compris dans le prix du modèle ou de l’hébergement.",
     "language": "Français",
     "copy": [
       "Comparateur des coûts de LLM",
@@ -118,6 +126,8 @@
   "de": {
     "route": "de",
     "directory": "de",
+    "cloudReturn": "Zurück zum Cloud-Kostenschätzer",
+    "cloudCostNote": "Schätzen Sie die Infrastrukturkosten separat. Rechnen Sie sie nur hinzu, wenn sie nicht bereits im Modell- oder Hostingpreis enthalten sind.",
     "language": "Deutsch",
     "copy": [
       "LLM-Kostenvergleich",

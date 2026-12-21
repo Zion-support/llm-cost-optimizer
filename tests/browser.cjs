@@ -36,12 +36,15 @@ async function check(){
    const directory=site+'/zion-app-network/directory-'+l.directory+'.html';
    const originalDiscovery=site+'/discovery/';
    const discovery=site+discoveryPaths[lang];
+   const cloud=site+'/cloud-cost-estimator/'+(l.route?'index-'+l.route+'.html':'');
+   const cloudUrl=cloud+'#estimator-title';
    const requests=[];
    await page.route('**/*',r=>{
     const u=r.request().url();requests.push(u);
     if(r.request().method()!=='GET')return r.abort();
     if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
     if(u===discovery)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery stub</h1></main></html>'});
+    if(u===cloud)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1 id="estimator-title" tabindex="-1">Cloud estimator fixture</h1></html>'});
     if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
     return r.abort();
    });
@@ -87,6 +90,17 @@ async function check(){
    }
    assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory));
    console.log(lang+' '+width+'px: 11 numeric cases × four USD tiers, native keyboard, no requests during calculation, localized return OK');
+   await page.locator('#directory-return').press('Tab');
+   const cloudLink=page.locator('#cloud-cost-return:focus');
+   assert.equal(await cloudLink.getAttribute('href'),cloudUrl);
+   assert.equal(await cloudLink.getAttribute('hreflang'),lang);
+   assert.equal(await cloudLink.innerText(),l.cloudReturn);
+   assert.equal(await cloudLink.locator('xpath=..').innerText(),l.cloudReturn+'. '+l.cloudCostNote);
+   await Promise.all([page.waitForURL(cloudUrl),page.keyboard.press('Enter')]);
+   await page.waitForFunction(()=>document.activeElement?.id==='estimator-title',undefined,{timeout:5000});
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   await page.goBack();
+   console.log(lang+' '+width+'px: contextual cloud return reached native focus in the same language');
    const plans=page.locator('a[href="'+site+'/en/plans/"]');
    assert.equal(await plans.getAttribute('hreflang'),'en');
    const discoveryLink=page.locator('a[href="'+discovery+'"]');
@@ -97,7 +111,7 @@ async function check(){
    await Promise.all([page.waitForURL(discovery),page.keyboard.press('Enter')]);
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===discovery));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discovery));
    console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
    await page.close();
   }
