@@ -1,4 +1,3 @@
-const {chromium}=require('playwright');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path');
 const data=require('../scripts/locales.json');
@@ -7,7 +6,19 @@ const site='https://ziontechgroup.com';
 const base=site+'/llm-cost-optimizer/';
 const url=l=>base+(l.route?'index-'+l.route+'.html':'');
 const discoveryPaths={en:'/en/discovery/','pt-BR':'/discovery/',es:'/es/discovery/',fr:'/fr/discovery/',de:'/de/discovery/'};
+const plansURL=lang=>site+(lang==='pt-BR'?'/plans/':'/en/plans/');
+const plansLang=lang=>lang==='pt-BR'?'pt-BR':'en';
+const planLabels={en:'Plans & Pricing (English)','pt-BR':'Planos e preços',es:'Planes y precios (en inglés)',fr:'Offres et tarifs (en anglais)',de:'Tarife und Preise (auf Englisch)'};
 const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
+// Run this contract before Chromium to catch stale generated navigation offline.
+function checkPlans(){
+ for(const [lang,l] of Object.entries(data)){
+  const page=fixtures[url(l)];
+  const matches=[...page.matchAll(/<a href="https:\/\/ziontechgroup\.com(\/(?:en\/)?plans\/)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(matches.map(([,href,language,label])=>[site+href,language,label.replaceAll('&amp;','&')]),[[plansURL(lang),plansLang(lang),planLabels[lang]]],lang);
+ }
+ console.log('Five Plans locale contracts verified');
+}
 const cases=[
  [['10000','800','400','30'],false],
  [['10000','800','400','0'],false],
@@ -29,6 +40,7 @@ function baseline(values){
  });
 }
 async function check(){
+ const {chromium}=require('playwright');
  const browser=await chromium.launch();
  try{
   for(const width of [390,1366])for(const [lang,l] of Object.entries(data)){
@@ -43,6 +55,7 @@ async function check(){
     const u=r.request().url();requests.push(u);
     if(r.request().method()!=='GET')return r.abort();
     if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
+    if(u===plansURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plansLang(lang)+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>Plans stub</h1></main></html>'});
     if(u===discovery)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery stub</h1></main></html>'});
     if(u===cloud)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1 id="estimator-title" tabindex="-1">Cloud estimator fixture</h1></html>'});
     if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
@@ -56,7 +69,7 @@ async function check(){
    assert.equal(await page.locator('form,iframe,input:not([type=number]),script[src]').count(),0);
    assert.equal(await page.locator('#res').innerText(),'');
    const all=await page.locator('a[href]').evaluateAll(elements=>elements.map(x=>x.getAttribute('href')));
-   const expectedLinks=links.map(([target])=>target===originalDiscovery?discovery:target);
+   const expectedLinks=links.map(([target])=>target===originalDiscovery?discovery:target===site+'/en/plans/'?plansURL(lang):target);
    for(const target of expectedLinks)assert.equal(all.filter(x=>x===target).length,expectedLinks.filter(x=>x===target).length);
    if(lang!=='pt-BR')assert.equal(all.includes(originalDiscovery),false);
    const ids=['q','ti','to','ch'];
@@ -101,8 +114,9 @@ async function check(){
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    await page.goBack();
    console.log(lang+' '+width+'px: contextual cloud return reached native focus in the same language');
-   const plans=page.locator('a[href="'+site+'/en/plans/"]');
-   assert.equal(await plans.getAttribute('hreflang'),'en');
+   const plans=page.locator('a[href="'+plansURL(lang)+'"]');
+   assert.equal(await plans.getAttribute('hreflang'),plansLang(lang));
+   assert.equal(await plans.innerText(),planLabels[lang]);
    const discoveryLink=page.locator('a[href="'+discovery+'"]');
    assert.equal(await discoveryLink.innerText(),l.copy.at(-1));
    assert.equal(await discoveryLink.getAttribute('hreflang'),lang);
@@ -113,8 +127,16 @@ async function check(){
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
    assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discovery));
    console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
+   await page.goto(url(l)+'#cost-comparison');
+   await plans.press('Enter');
+   await page.waitForURL(plansURL(lang));
+   assert.equal(await page.locator('html').getAttribute('lang'),plansLang(lang));
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plansURL(lang));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discovery||u===plansURL(lang)));
+   console.log(lang+' '+width+'px: keyboard Plans destination language verified');
    await page.close();
   }
  }finally{await browser.close();}
 }
-check().catch(e=>{console.error(e);process.exitCode=1;});
+checkPlans();
+if(!process.argv.includes('--static-only'))check().catch(e=>{console.error(e);process.exitCode=1;});

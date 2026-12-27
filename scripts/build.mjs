@@ -15,6 +15,9 @@ for(const [lang,l] of Object.entries(data)){
  const seo=Object.entries(data).map(([k,v])=>'<link rel="alternate" hreflang="'+k+'" href="'+base+route(v)+'">');
  const nav=Object.entries(data).map(([k,v])=>'<a href="./'+route(v)+'" hreflang="'+k+'" lang="'+k+'"'+(k===lang?' aria-current="page"':'')+'>'+esc(v.language)+'</a>');
  const exact=(i,label,attr='',href=original[i][0])=>'<a href="'+href+'"'+attr+'>'+esc(label??original[i][1])+'</a>';
+ // Plans are published in English and Brazilian Portuguese only.
+ const plansHref=lang==='pt-BR'?site+'/plans/':original[20][0];
+ const plansLang=lang==='pt-BR'?'pt-BR':'en';
  const discoveryHref=lang==='pt-BR'?original[21][0]:site+'/'+lang+'/discovery/';
  const rest=original.slice(2,12).map((_,i)=>'<li>'+exact(i+2,undefined,' lang="en"')+'</li>');
  const related2=original.slice(13,20).map((_,i)=>'<li>'+exact(i+13,undefined,' lang="en"')+'</li>');
@@ -26,7 +29,7 @@ for(const [lang,l] of Object.entries(data)){
  '<button id="compare" type="button">'+esc(run)+'</button><div id="res" role="status" aria-live="polite" '+attrs+'></div></section>',
  '<p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+esc(dir)+'</a></p>',
  '<p><a id="cloud-cost-return" href="'+site+'/cloud-cost-estimator/'+route(l)+'#estimator-title" hreflang="'+lang+'">'+esc(l.cloudReturn)+'</a>. '+esc(l.cloudCostNote)+'</p>',
- '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="en"')+' · '+exact(21,discovery,' hreflang="'+lang+'"',discoveryHref)+' · '+exact(22)+'</p></section></main>',
+ '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="'+plansLang+'"',plansHref)+' · '+exact(21,discovery,' hreflang="'+lang+'"',discoveryHref)+' · '+exact(22)+'</p></section></main>',
  '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);
  if(process.argv.includes('--check')){if(readFileSync(out,'utf8')!==html)throw Error('Regenerate '+out.pathname);}else writeFileSync(out,html);
