@@ -19,7 +19,12 @@ for(const [lang,l] of Object.entries(data)){
  const plansHref=lang==='pt-BR'?site+'/plans/':original[20][0];
  const plansLang=lang==='pt-BR'?'pt-BR':'en';
  const discoveryHref=lang==='pt-BR'?original[21][0]:site+'/'+lang+'/discovery/';
- const rest=original.slice(2,12).map((_,i)=>'<li>'+exact(i+2,undefined,' lang="en"')+'</li>');
+ const roiLabels={'pt-BR':'Calculadora de ROI de IA',es:'Calculadora de ROI de IA',fr:'Calculateur de ROI de l’IA',de:'KI-ROI-Rechner'};
+ const rest=original.slice(2,12).map((_,i)=>{
+  const index=i+2;
+  if(index===4&&lang!=='en')return '<li>'+exact(index,roiLabels[lang],' lang="'+lang+'" hreflang="'+lang+'"',original[index][0]+l.directory+'/')+'</li>';
+  return '<li>'+exact(index,undefined,' lang="en"')+'</li>';
+ });
  const related2=original.slice(13,20).map((_,i)=>'<li>'+exact(i+13,undefined,' lang="en"')+'</li>');
  const attrs=Object.entries({headers:JSON.stringify([model,monthly,cached]),models:JSON.stringify([m1,m2,m3,m4]),warning:invalid}).map(([k,v])=>'data-'+k+'="'+esc(v)+'"').join(' ');
  const label=(name,id,value)=>'<label for="'+id+'">'+esc(name)+'<input id="'+id+'" type="number" value="'+value+'"></label>';
