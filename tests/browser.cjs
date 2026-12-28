@@ -138,7 +138,10 @@ async function check(){
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    await page.goBack();
    console.log(lang+' '+width+'px: contextual cloud return reached native focus in the same language');
+   // Chromium restores earlier form values on history traversal; explicitly establish the fictional defaults before checking the new roundtrip.
    await page.goto(url(l)+'#cost-comparison');
+   for(const [i,v] of cases[0][0].entries())await page.locator('#'+ids[i]).fill(v);
+   assert.deepEqual(await page.locator('input').evaluateAll(xs=>xs.map(x=>x.value)),cases[0][0]);
    assert.equal(await page.locator('#res').innerText(),'');
    await page.locator('#cloud-cost-return').press('Tab');
    const finopsLink=page.locator('#finops-link:focus');
