@@ -18,6 +18,7 @@ for(const [lang,l] of Object.entries(data)){
  // Plans are published in English and Brazilian Portuguese only.
  const plansHref=lang==='pt-BR'?site+'/plans/':original[20][0];
  const plansLang=lang==='pt-BR'?'pt-BR':'en';
+ const modelCostHref=site+'/ai-model-cost-calculator/'+(lang==='en'?'':'?lang='+l.route);
  const discoveryHref=site+'/'+l.directory+'/discovery/#dq';
  const roiLabels={'pt-BR':'Calculadora de ROI de IA',es:'Calculadora de ROI de IA',fr:'Calculateur de ROI de l’IA',de:'KI-ROI-Rechner'};
  const rest=original.slice(2,12).map((_,i)=>{
@@ -30,11 +31,13 @@ for(const [lang,l] of Object.entries(data)){
  const label=(name,id,value)=>'<label for="'+id+'">'+esc(name)+'<input id="'+id+'" type="number" value="'+value+'"></label>';
  const html=['<!doctype html>','<html lang="'+lang+'">','<head>','<meta charset="utf-8">','<meta name="viewport" content="width=device-width, initial-scale=1">','<title>'+esc(title)+' | Zion Tech Group</title>','<meta name="description" content="'+esc(intro)+'">','<link rel="canonical" href="'+base+route(l)+'">',...seo,'<link rel="alternate" hreflang="x-default" href="'+base+'">','<style>'+css+'</style>','</head>','<body>',
  '<header>'+exact(0)+'<h1>'+esc(title)+'</h1><p>'+esc(intro)+' '+exact(1)+'</p><nav aria-label="'+esc(language)+'">'+nav.join('')+'</nav></header>',
- '<main><section aria-labelledby="cost-comparison"><h2 id="cost-comparison" tabindex="-1">'+esc(heading)+'</h2>',label(q,'q','10000'),label(ti,'ti','800'),label(to,'to','400'),label(ch,'ch','30'),
- '<button id="compare" type="button">'+esc(run)+'</button><div id="res" role="status" aria-live="polite" '+attrs+'></div></section>',
+ '<main><section aria-labelledby="cost-comparison"><h2 id="cost-comparison" tabindex="-1">'+esc(heading)+'</h2>',label(q,'q','10000'),label(ti,'ti','800'),label(to,'to','400'),label(ch,'ch','30').replace('id="ch"','id="ch" aria-describedby="cache-method"'),
+ '<p id="cache-method">'+esc(l.cacheMethod)+'</p>',
+ '<button id="compare" type="button" aria-describedby="cache-method">'+esc(run)+'</button><div id="res" role="status" aria-live="polite" '+attrs+'></div></section>',
  '<p><a id="directory-return" href="'+network+'directory-'+l.directory+'.html" hreflang="'+lang+'">'+esc(dir)+'</a></p>',
  '<p><a id="cloud-cost-return" href="'+site+'/cloud-cost-estimator/'+route(l)+'#estimator-title" hreflang="'+lang+'">'+esc(l.cloudReturn)+'</a>. '+esc(l.cloudCostNote)+'</p>',
  '<p><a id="finops-link" href="'+site+'/zion-ai-finops/'+(lang==='en'?'':l.directory+'/')+'#main" hreflang="'+lang+'">'+esc(l.finopsLabel)+'</a>. '+esc(l.finopsNote)+'</p>',
+ '<p><a id="model-cost-link" href="'+modelCostHref+'" lang="'+lang+'" hreflang="'+lang+'" aria-describedby="model-cost-note">'+esc(l.modelCostLabel)+'</a></p><p id="model-cost-note">'+esc(l.modelCostNote)+'</p>',
  '<section class="net"><h2>'+esc(related)+'</h2><ul>',...rest,...related2,'</ul><p>'+exact(12,contact)+' · '+exact(20,plans,' hreflang="'+plansLang+'"',plansHref)+' · '+exact(21,discovery,' hreflang="'+lang+'"',discoveryHref)+' · '+exact(22)+'</p></section></main>',
  '<script>'+runtime+'</script>','</body>','</html>',''].join('\n');
  const out=new URL('../'+(route(l)||'index.html'),import.meta.url);

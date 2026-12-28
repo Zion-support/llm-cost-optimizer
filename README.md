@@ -17,7 +17,7 @@ LLM Cost Optimizer is a free, browser-based tool from the [Zion App Network](htt
 - [LLM Cost Calculator](https://ziontechgroup.com/llm-cost-calculator/) — quick spend estimates ([repo](https://github.com/Zion-support/llm-cost-calculator))
 - [LLM Gateway](https://ziontechgroup.com/llm-gateway/) — enforce routing in production ([repo](https://github.com/Zion-support/llm-gateway))
 - [Prompt Forge](https://ziontechgroup.com/prompt-forge/) — shorter, cheaper prompts ([repo](https://github.com/Zion-support/prompt-forge))
-- [AI Model Cost Calculator](https://ziontechgroup.com/ai-model-cost-calculator/) — TCO comparisons ([repo](https://github.com/Zion-support/ai-model-cost-calculator))
+- [AI Model Cost Calculator](https://ziontechgroup.com/ai-model-cost-calculator/) — separate illustrative input/output token cost comparison (not TCO) ([repo](https://github.com/Zion-support/ai-model-cost-calculator))
 - [FinOps Autopilot](https://ziontechgroup.com/finops-autopilot/) — cloud spend automation ([repo](https://github.com/Zion-support/finops-autopilot))
 - [Model Observatory](https://ziontechgroup.com/model-observatory/) — model performance monitoring ([repo](https://github.com/Zion-support/model-observatory))
 
@@ -35,4 +35,4 @@ Zion Tech Group · Middletown, DE · kleber@ziontechgroup.com
 
 ## Local illustrative calculator
 
-The four fixed USD rate sets are examples, not current prices or quotes. The original arithmetic retains a 30-day month, rates per million tokens and the full-cost cache factor. EN, PT-BR, ES, FR and DE are native editions; no inputs are uploaded, stored or submitted. Return links lead to the same-language app directory. Regenerate with `node scripts/build.mjs` and verify with `node scripts/build.mjs --check`.
+The four fixed USD rate sets are examples, not current prices or quotes. The original arithmetic retains a 30-day month, rates per million tokens and the full-cost cache factor: cached cost = modeled cost × (1 − hit rate ÷ 100 × 0.8). Default fictional high-end USD 10,800 becomes USD 8,208 at 30% hit rate and USD 2,160 at 100%; this is an illustrative adjustment, not actual provider savings. Monetary display rounds to whole USD. Separate Model Cost Calculator estimates use different example rates and token units; do not combine the outputs. EN, PT-BR, ES, FR and DE are native editions; no inputs are uploaded, stored or submitted. Return links lead to the same-language app directory. Regenerate with `node scripts/build.mjs` and verify with `node scripts/build.mjs --check`.

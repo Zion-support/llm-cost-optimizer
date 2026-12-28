@@ -12,6 +12,7 @@ const planLabels={en:'Plans & Pricing (English)','pt-BR':'Planos e preços',es:'
 const roiPaths={en:'','pt-BR':'pt/',es:'es/',fr:'fr/',de:'de/'};
 const roiURL=lang=>site+'/roi-calculator/'+roiPaths[lang];
 const finopsURL=lang=>site+'/zion-ai-finops/'+roiPaths[lang]+'#main';
+const modelCostURL=lang=>site+'/ai-model-cost-calculator/'+(lang==='en'?'':'?lang='+lang.toLowerCase());
 const roiLabels={en:'AI ROI Calculator','pt-BR':'Calculadora de ROI de IA',es:'Calculadora de ROI de IA',fr:'Calculateur de ROI de l’IA',de:'KI-ROI-Rechner'};
 const resourceHeadings={en:'Related resources','pt-BR':'Recursos relacionados (demais itens em inglês)',es:'Recursos relacionados (otros elementos en inglés)',fr:'Ressources associées (autres liens en anglais)',de:'Verwandte Ressourcen (weitere Links auf Englisch)'};
 const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
@@ -34,6 +35,10 @@ function checkPlans(){
   assert.deepEqual(finops.map(([,href,language,label])=>[href,language,label]),[[finopsURL(lang),lang,l.finopsLabel]],lang);
   assert.equal(page.split('id="finops-link"').length,2,lang);
   assert.ok(page.includes(l.finopsNote),lang);
+  const model=[...page.matchAll(/<a id="model-cost-link" href="([^"]+)" lang="([^"]+)" hreflang="([^"]+)" aria-describedby="model-cost-note">([^<]+)<\/a>/g)];
+  assert.deepEqual(model.map(([,href,language,hreflang,label])=>[href,language,hreflang,label]),[[modelCostURL(lang),lang,lang,l.modelCostLabel]],lang);
+  assert.ok(page.includes(l.cacheMethod),lang);
+  assert.ok(page.includes(l.modelCostNote),lang);
   const related=page.split('<section class="net"><h2>'+resourceHeadings[lang]+'</h2><ul>')[1].split('</ul>')[0];
   assert.equal((related.match(/lang="en"/g)||[]).length,lang==='en'?17:16,lang);
  }
@@ -77,6 +82,7 @@ async function check(){
     const u=r.request().url();requests.push(u);
     if(r.request().method()!=='GET')return r.abort();
     if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
+    if(u===modelCostURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main id="main"><h1>Model cost fixture</h1><input id="tokens" value="1"><select id="modelType"><option value="gpt">Model fixture</option></select><input id="apiCalls" value="10000"><div id="results" hidden></div></main></html>'});
     if(u===roiURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>ROI fixture</h1></main></html>'});
     if(u===plansURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plansLang(lang)+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>Plans stub</h1></main></html>'});
     if(u===discoveryRequest)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discoveryRequest+'"></head><main><h1>Discovery stub</h1><section id="dq">Free questionnaire</section></main></html>'});
@@ -96,6 +102,10 @@ async function check(){
    const expectedLinks=links.map(([target])=>target===originalDiscovery?discovery:target===site+'/en/plans/'?plansURL(lang):target===site+'/roi-calculator/'?roiURL(lang):target);
    for(const target of expectedLinks)assert.equal(all.filter(x=>x===target).length,expectedLinks.filter(x=>x===target).length);
    assert.equal(all.includes(originalDiscovery),false);
+   assert.equal(all.length,32);
+   assert.equal(await page.locator('#cache-method').innerText(),l.cacheMethod);
+   assert.equal(await page.locator('#ch').getAttribute('aria-describedby'),'cache-method');
+   assert.equal(await page.locator('#compare').getAttribute('aria-describedby'),'cache-method');
    const ids=['q','ti','to','ch'];
    for(const i of [...ids,'compare']){
     await page.keyboard.press('Tab');
@@ -108,6 +118,9 @@ async function check(){
     await page.locator('#compare').press(j%2?'Space':'Enter');
     const expect=baseline(values);
     const got=await page.locator('#res tbody tr').evaluateAll(a=>a.map(x=>[x.dataset.rawMonthly,x.dataset.rawCached,[...x.cells].map(c=>c.textContent)]));
+    if(j===0){assert.equal(Number(got[0][0]),10800);assert.equal(Number(got[0][1]),8208);}
+    if(j===1)assert.equal(Number(got[0][1]),10800);
+    if(j===2)assert.ok(Math.abs(Number(got[0][1])-2160)<1e-9);
     assert.deepEqual(got.map(r=>r.slice(0,2)),expect.map(r=>r.map(v=>Object.is(v,-0)?'-0':String(v))));
     const formatted=v=>'$'+v.toLocaleString(lang==='en'?'en-US':lang,{maximumFractionDigits:0});
     assert.deepEqual(got.map(r=>r[2]),expect.map((r,i)=>[l.copy[11+i],...r.map(formatted)]));
@@ -161,6 +174,26 @@ async function check(){
    assert.deepEqual(await page.locator('input').evaluateAll(xs=>xs.map(x=>x.value)),['10000','800','400','30']);
    assert.equal(await page.locator('#res').innerText(),'');
    console.log(lang+' '+width+'px: native FinOps cost-per-accepted guide and return, local inputs untouched');
+   const modelLink=page.locator('#model-cost-link');
+   assert.equal(await modelLink.getAttribute('href'),modelCostURL(lang));
+   assert.equal(await modelLink.getAttribute('lang'),lang);
+   assert.equal(await modelLink.getAttribute('hreflang'),lang);
+   assert.equal(await modelLink.getAttribute('aria-describedby'),'model-cost-note');
+   assert.equal(await modelLink.innerText(),l.modelCostLabel);
+   assert.equal(await page.locator('#model-cost-note').innerText(),l.modelCostNote);
+   await page.locator('#finops-link').press('Tab');
+   assert.equal(await page.locator(':focus').getAttribute('id'),'model-cost-link');
+   assert.equal(await modelLink.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+   await Promise.all([page.waitForURL(modelCostURL(lang)),page.keyboard.press('Enter')]);
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.deepEqual(await page.locator('input,select').evaluateAll(e=>e.map(x=>x.value)),['1','gpt','10000']);
+   assert.equal(await page.locator('#results').isHidden(),true);
+   assert.equal(await page.locator('form').count(),0);
+   await page.goBack();
+   assert.equal(page.url(),url(l)+'#cost-comparison');
+   assert.deepEqual(await page.locator('input').evaluateAll(xs=>xs.map(x=>x.value)),['10000','800','400','30']);
+   assert.equal(await page.locator('#res').innerText(),'');
+   console.log(lang+' '+width+'px: separate native model cost link and return, no data transfer');
    const resources=page.locator('.net ul a');
    assert.equal(await resources.count(),17);
    const roiLink=resources.nth(2);
@@ -187,14 +220,14 @@ async function check(){
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discoveryRequest);
    assert.equal(await page.locator('#dq').isVisible(),true);
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest||u===modelCostURL(lang)));
    console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
    await page.goto(url(l)+'#cost-comparison');
    await plans.press('Enter');
    await page.waitForURL(plansURL(lang));
    assert.equal(await page.locator('html').getAttribute('lang'),plansLang(lang));
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plansURL(lang));
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest||u===plansURL(lang)));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest||u===modelCostURL(lang)||u===plansURL(lang)));
    console.log(lang+' '+width+'px: keyboard Plans destination language verified');
    await page.close();
   }
