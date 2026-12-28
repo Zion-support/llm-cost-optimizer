@@ -1,17 +1,16 @@
 # LLM Cost Optimizer
 
-LLM Cost Optimizer — token spend estimator and model comparison. Route each request to the cheapest model that meets your quality target; typical savings of 40–80%. Part of the Zion Tech Group App Network.
+LLM Cost Optimizer — an illustrative browser-based token spend comparison using four fixed example USD rate tiers. It makes no live model-routing decision or savings guarantee. Part of the Zion Tech Group App Network.
 
 **Live app:** https://ziontechgroup.com/llm-cost-optimizer/
 
 ## About
 LLM Cost Optimizer is a free, browser-based tool from the [Zion App Network](https://ziontechgroup.com/apps/) (700+ open-source AI & IT ops apps). Category: **Developer & LLM Tools**.
 
-## Features
-- Per-request cost estimation across major providers
-- Quality-vs-cost model comparison matrix
-- Routing recommendations with fallback chains
-- Monthly spend forecasting and budget alerts
+## What is available
+- Estimate monthly token cost from fictional request volumes, input/output tokens and cache-hit assumptions.
+- Compare four fixed example price tiers and their illustrative cached cost.
+- No provider quotes, live model quality assessment, routing, fallback chains, budget alerts or actual spend monitoring. Validate current provider rates, quality, billing and human approval before use in production.
 
 ## Related apps in the network
 - [LLM Cost Calculator](https://ziontechgroup.com/llm-cost-calculator/) — quick spend estimates ([repo](https://github.com/Zion-support/llm-cost-calculator))
@@ -27,7 +26,8 @@ LLM Cost Optimizer is a free, browser-based tool from the [Zion App Network](htt
 ## Links
 - 🏠 Homepage: https://ziontechgroup.com/
 - 🧰 All tools: https://ziontechgroup.com/tools/
-- 💼 Plans: https://ziontechgroup.com/en/plans/ · Discovery $99: https://ziontechgroup.com/discovery/
+- 💼 Plans: https://ziontechgroup.com/en/plans/
+- Free online Discovery: [English](https://ziontechgroup.com/en/discovery/#dq) · [Português (Brasil)](https://ziontechgroup.com/pt/discovery/#dq) · [Español](https://ziontechgroup.com/es/discovery/#dq) · [Français](https://ziontechgroup.com/fr/discovery/#dq) · [Deutsch](https://ziontechgroup.com/de/discovery/#dq)
 
 ---
 Zion Tech Group · Middletown, DE · kleber@ziontechgroup.com

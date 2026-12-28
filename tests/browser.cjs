@@ -5,7 +5,7 @@ const links=require('../scripts/original-links.json');
 const site='https://ziontechgroup.com';
 const base=site+'/llm-cost-optimizer/';
 const url=l=>base+(l.route?'index-'+l.route+'.html':'');
-const discoveryPaths={en:'/en/discovery/','pt-BR':'/discovery/',es:'/es/discovery/',fr:'/fr/discovery/',de:'/de/discovery/'};
+const discoveryPaths={en:'/en/discovery/#dq','pt-BR':'/pt/discovery/#dq',es:'/es/discovery/#dq',fr:'/fr/discovery/#dq',de:'/de/discovery/#dq'};
 const plansURL=lang=>site+(lang==='pt-BR'?'/plans/':'/en/plans/');
 const plansLang=lang=>lang==='pt-BR'?'pt-BR':'en';
 const planLabels={en:'Plans & Pricing (English)','pt-BR':'Planos e preços',es:'Planes y precios (en inglés)',fr:'Offres et tarifs (en anglais)',de:'Tarife und Preise (auf Englisch)'};
@@ -16,12 +16,19 @@ const resourceHeadings={en:'Related resources','pt-BR':'Recursos relacionados (d
 const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
 // Run this contract before Chromium to catch stale generated navigation offline.
 function checkPlans(){
+ const readme=fs.readFileSync(path.join(__dirname,'..','README.md'),'utf8');
+ assert.ok(readme.includes('four fixed example USD rate tiers'));
+ assert.ok(!readme.includes('Discovery $99'));
+ assert.ok(!readme.includes('typical savings of 40–80%'));
+ for(const target of Object.values(discoveryPaths))assert.ok(readme.includes(site+target));
  for(const [lang,l] of Object.entries(data)){
   const page=fixtures[url(l)];
   const matches=[...page.matchAll(/<a href="https:\/\/ziontechgroup\.com(\/(?:en\/)?plans\/)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
   assert.deepEqual(matches.map(([,href,language,label])=>[site+href,language,label.replaceAll('&amp;','&')]),[[plansURL(lang),plansLang(lang),planLabels[lang]]],lang);
   const roi=[...page.matchAll(/<a href="(https:\/\/ziontechgroup\.com\/roi-calculator\/[^"]*)"([^>]*)>([^<]+)<\/a>/g)];
   assert.deepEqual(roi.map(([,href,attrs,label])=>[href,attrs,label]),[[roiURL(lang),' lang="'+lang+'"'+(lang==='en'?'':' hreflang="'+lang+'"'),roiLabels[lang]]],lang);
+  const discovery=[...page.matchAll(/<a href="(https:\/\/ziontechgroup\.com\/[^"]*discovery\/#dq)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(discovery.map(([,href,language,label])=>[href,language,label]),[[site+discoveryPaths[lang],lang,l.copy.at(-1)]],lang);
   const related=page.split('<section class="net"><h2>'+resourceHeadings[lang]+'</h2><ul>')[1].split('</ul>')[0];
   assert.equal((related.match(/lang="en"/g)||[]).length,lang==='en'?17:16,lang);
  }
@@ -56,6 +63,7 @@ async function check(){
    const directory=site+'/zion-app-network/directory-'+l.directory+'.html';
    const originalDiscovery=site+'/discovery/';
    const discovery=site+discoveryPaths[lang];
+   const discoveryRequest=discovery.split('#')[0];
    const cloud=site+'/cloud-cost-estimator/'+(l.route?'index-'+l.route+'.html':'');
    const cloudUrl=cloud+'#estimator-title';
    const requests=[];
@@ -65,7 +73,7 @@ async function check(){
     if(fixtures[u])return r.fulfill({contentType:'text/html; charset=utf-8',body:fixtures[u]});
     if(u===roiURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>ROI fixture</h1></main></html>'});
     if(u===plansURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plansLang(lang)+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>Plans stub</h1></main></html>'});
-    if(u===discovery)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery stub</h1></main></html>'});
+    if(u===discoveryRequest)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discoveryRequest+'"></head><main><h1>Discovery stub</h1><section id="dq">Free questionnaire</section></main></html>'});
     if(u===cloud)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1 id="estimator-title" tabindex="-1">Cloud estimator fixture</h1></html>'});
     if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
     return r.abort();
@@ -80,7 +88,7 @@ async function check(){
    const all=await page.locator('a[href]').evaluateAll(elements=>elements.map(x=>x.getAttribute('href')));
    const expectedLinks=links.map(([target])=>target===originalDiscovery?discovery:target===site+'/en/plans/'?plansURL(lang):target===site+'/roi-calculator/'?roiURL(lang):target);
    for(const target of expectedLinks)assert.equal(all.filter(x=>x===target).length,expectedLinks.filter(x=>x===target).length);
-   if(lang!=='pt-BR')assert.equal(all.includes(originalDiscovery),false);
+   assert.equal(all.includes(originalDiscovery),false);
    const ids=['q','ti','to','ch'];
    for(const i of [...ids,'compare']){
     await page.keyboard.press('Tab');
@@ -147,15 +155,16 @@ async function check(){
    assert.equal(await page.locator(':focus').getAttribute('href'),discovery);
    await Promise.all([page.waitForURL(discovery),page.keyboard.press('Enter')]);
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
-   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discovery||u===roiURL(lang)));
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discoveryRequest);
+   assert.equal(await page.locator('#dq').isVisible(),true);
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)));
    console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
    await page.goto(url(l)+'#cost-comparison');
    await plans.press('Enter');
    await page.waitForURL(plansURL(lang));
    assert.equal(await page.locator('html').getAttribute('lang'),plansLang(lang));
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plansURL(lang));
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discovery||u===roiURL(lang)||u===plansURL(lang)));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===plansURL(lang)));
    console.log(lang+' '+width+'px: keyboard Plans destination language verified');
    await page.close();
   }
