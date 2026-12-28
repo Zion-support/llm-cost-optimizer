@@ -30,7 +30,10 @@
       "Free online Discovery"
     ],
     "finopsLabel": "Compare cost per accepted result in AI FinOps",
-    "finopsNote": "A lower modeled token or cache bill does not establish lower cost per accepted result. Compare human-reviewed quality, rejections, retries and operating costs separately; this guide receives no calculator inputs."
+    "finopsNote": "A lower modeled token or cache bill does not establish lower cost per accepted result. Compare human-reviewed quality, rejections, retries and operating costs separately; this guide receives no calculator inputs.",
+    "cacheMethod": "The simplified cached cost equals modeled cost × (1 − cache-hit rate ÷ 100 × 0.8). A 30% hit rate reduces this model’s cost by 24%; for the default fictional high-end example, USD 10,800 becomes USD 8,208. Even a 100% hit rate leaves 20% (USD 2,160). Amounts are displayed rounded to whole USD, so a small nonzero estimate can appear as $0. Real cache eligibility and prices vary.",
+    "modelCostLabel": "Compare example input and output token costs in the AI Model Cost Calculator",
+    "modelCostNote": "That separate calculator applies the same entered token amount to input and output independently, uses its own example rates and does not price API calls. Do not combine these estimates. No input data is transferred."
   },
   "pt-BR": {
     "route": "pt-br",
@@ -63,7 +66,10 @@
       "Discovery online gratuito"
     ],
     "finopsLabel": "Compare o custo por resultado aceito no AI FinOps",
-    "finopsNote": "Uma conta estimada menor de tokens ou cache não comprova custo menor por resultado aceito. Compare separadamente a qualidade avaliada por pessoas, rejeições, novas tentativas e custos operacionais; este guia não recebe dados da calculadora."
+    "finopsNote": "Uma conta estimada menor de tokens ou cache não comprova custo menor por resultado aceito. Compare separadamente a qualidade avaliada por pessoas, rejeições, novas tentativas e custos operacionais; este guia não recebe dados da calculadora.",
+    "cacheMethod": "O custo simplificado com cache é igual ao custo estimado × (1 − taxa de acerto do cache ÷ 100 × 0,8). Uma taxa de acerto de 30% reduz o custo deste modelo em 24%; no exemplo fictício padrão de categoria de ponta, USD 10.800 passam a USD 8.208. Mesmo com 100% de acerto, restam 20% (USD 2.160). Os valores exibidos são arredondados para USD inteiros, por isso uma pequena estimativa não nula pode aparecer como $0. A elegibilidade e os preços reais de cache variam.",
+    "modelCostLabel": "Compare exemplos de custos de tokens de entrada e saída na calculadora de modelos de IA",
+    "modelCostNote": "Essa calculadora separada aplica a mesma quantidade de tokens informada à entrada e à saída independentemente, usa tarifas ilustrativas próprias e não precifica chamadas de API. Não some essas estimativas. Nenhum dado de entrada é transferido."
   },
   "es": {
     "route": "es",
@@ -96,7 +102,10 @@
       "Discovery online gratuito"
     ],
     "finopsLabel": "Compara el coste por resultado aceptado en AI FinOps",
-    "finopsNote": "Una factura estimada menor de tokens o caché no demuestra un coste menor por resultado aceptado. Compara por separado la calidad revisada por personas, los rechazos, los reintentos y los costes operativos; esta guía no recibe datos de la calculadora."
+    "finopsNote": "Una factura estimada menor de tokens o caché no demuestra un coste menor por resultado aceptado. Compara por separado la calidad revisada por personas, los rechazos, los reintentos y los costes operativos; esta guía no recibe datos de la calculadora.",
+    "cacheMethod": "El coste simplificado con caché es igual al coste modelado × (1 − tasa de aciertos de caché ÷ 100 × 0,8). Una tasa de aciertos del 30% reduce el coste de este modelo un 24%; en el ejemplo ficticio predeterminado de gama alta, 10.800 USD pasan a 8.208 USD. Incluso con un 100% de aciertos queda un 20% (2.160 USD). Los importes mostrados se redondean a USD enteros, por lo que una estimación pequeña distinta de cero puede aparecer como $0. La elegibilidad y los precios reales de caché varían.",
+    "modelCostLabel": "Compare ejemplos de costes de tokens de entrada y salida en la calculadora de modelos de IA",
+    "modelCostNote": "Esa calculadora separada aplica la misma cantidad de tokens introducida por separado a entrada y salida, usa sus propias tarifas ilustrativas y no cobra las llamadas a la API en la estimación. No sume estas estimaciones. No se transfieren datos de entrada."
   },
   "fr": {
     "route": "fr",
@@ -129,7 +138,10 @@
       "Discovery gratuit en ligne"
     ],
     "finopsLabel": "Comparez le coût par résultat accepté dans AI FinOps",
-    "finopsNote": "Une facture estimée plus faible de jetons ou de cache ne démontre pas un coût moindre par résultat accepté. Comparez séparément la qualité évaluée par des personnes, les refus, les nouvelles tentatives et les coûts opérationnels ; ce guide ne reçoit aucune donnée du calculateur."
+    "finopsNote": "Une facture estimée plus faible de jetons ou de cache ne démontre pas un coût moindre par résultat accepté. Comparez séparément la qualité évaluée par des personnes, les refus, les nouvelles tentatives et les coûts opérationnels ; ce guide ne reçoit aucune donnée du calculateur.",
+    "cacheMethod": "Le coût simplifié avec cache est égal au coût modélisé × (1 − taux de réussite du cache ÷ 100 × 0,8). Un taux de réussite de 30 % réduit le coût de ce modèle de 24 % ; dans l’exemple fictif haut de gamme par défaut, 10 800 USD deviennent 8 208 USD. Même avec un taux de 100 %, il reste 20 % (2 160 USD). Les montants affichés sont arrondis au dollar entier, si bien qu’une petite estimation non nulle peut apparaître comme $0. L’éligibilité et les prix réels du cache varient.",
+    "modelCostLabel": "Comparez des exemples de coûts des jetons d’entrée et de sortie dans le calculateur de modèles d’IA",
+    "modelCostNote": "Ce calculateur distinct applique séparément la même quantité de jetons saisie à l’entrée et à la sortie, utilise ses propres tarifs indicatifs et ne chiffre pas les appels API. Ne cumulez pas ces estimations. Aucune donnée saisie n’est transférée."
   },
   "de": {
     "route": "de",
@@ -162,6 +174,9 @@
       "Kostenloses Online-Discovery"
     ],
     "finopsLabel": "Kosten pro akzeptiertem Ergebnis in AI FinOps vergleichen",
-    "finopsNote": "Eine geringere modellierte Token- oder Cache-Rechnung belegt keine niedrigeren Kosten pro akzeptiertem Ergebnis. Vergleichen Sie menschlich geprüfte Qualität, Ablehnungen, Wiederholungsversuche und Betriebskosten separat; dieser Leitfaden erhält keine Eingaben des Rechners."
+    "finopsNote": "Eine geringere modellierte Token- oder Cache-Rechnung belegt keine niedrigeren Kosten pro akzeptiertem Ergebnis. Vergleichen Sie menschlich geprüfte Qualität, Ablehnungen, Wiederholungsversuche und Betriebskosten separat; dieser Leitfaden erhält keine Eingaben des Rechners.",
+    "cacheMethod": "Die vereinfachten Cache-Kosten entsprechen den modellierten Kosten × (1 − Cache-Trefferrate ÷ 100 × 0,8). Eine Trefferrate von 30 % senkt die Kosten dieses Modells um 24 %; im fiktiven Standardbeispiel der Spitzenklasse werden aus 10.800 USD 8.208 USD. Selbst bei 100 % bleiben 20 % (2.160 USD). Die angezeigten Beträge werden auf ganze US-Dollar gerundet, daher kann eine kleine Schätzung ungleich null als $0 erscheinen. Cache-Berechtigung und tatsächliche Preise variieren.",
+    "modelCostLabel": "Beispielhafte Eingabe- und Ausgabetokenkosten im KI-Modellkostenrechner vergleichen",
+    "modelCostNote": "Dieser separate Rechner wendet dieselbe eingegebene Tokenmenge getrennt auf Eingabe und Ausgabe an, verwendet eigene Beispielpreise und bepreist keine API-Aufrufe. Addieren Sie diese Schätzungen nicht. Es werden keine Eingabedaten übertragen."
   }
 }
