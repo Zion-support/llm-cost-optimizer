@@ -18,7 +18,7 @@ for(const [lang,l] of Object.entries(data)){
  // Plans are published in English and Brazilian Portuguese only.
  const plansHref=lang==='pt-BR'?site+'/plans/':original[20][0];
  const plansLang=lang==='pt-BR'?'pt-BR':'en';
- const discoveryHref=lang==='pt-BR'?original[21][0]:site+'/'+lang+'/discovery/';
+ const discoveryHref=site+'/'+l.directory+'/discovery/#dq';
  const roiLabels={'pt-BR':'Calculadora de ROI de IA',es:'Calculadora de ROI de IA',fr:'Calculateur de ROI de l’IA',de:'KI-ROI-Rechner'};
  const rest=original.slice(2,12).map((_,i)=>{
   const index=i+2;
