@@ -13,6 +13,7 @@ LLM Cost Optimizer is a free, browser-based tool from the [Zion App Network](htt
 - No provider quotes, live model quality assessment, routing, fallback chains, budget alerts or actual spend monitoring. Validate current provider rates, quality, billing and human approval before use in production.
 
 ## Related apps in the network
+- [AI FinOps](https://ziontechgroup.com/zion-ai-finops/#main) — fictional cost per accepted result, quality review, retries and operating costs; no calculator inputs are transferred.
 - [LLM Cost Calculator](https://ziontechgroup.com/llm-cost-calculator/) — quick spend estimates ([repo](https://github.com/Zion-support/llm-cost-calculator))
 - [LLM Gateway](https://ziontechgroup.com/llm-gateway/) — enforce routing in production ([repo](https://github.com/Zion-support/llm-gateway))
 - [Prompt Forge](https://ziontechgroup.com/prompt-forge/) — shorter, cheaper prompts ([repo](https://github.com/Zion-support/prompt-forge))
