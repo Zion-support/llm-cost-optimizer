@@ -11,6 +11,7 @@ const plansLang=lang=>lang==='pt-BR'?'pt-BR':'en';
 const planLabels={en:'Plans & Pricing (English)','pt-BR':'Planos e preços',es:'Planes y precios (en inglés)',fr:'Offres et tarifs (en anglais)',de:'Tarife und Preise (auf Englisch)'};
 const roiPaths={en:'','pt-BR':'pt/',es:'es/',fr:'fr/',de:'de/'};
 const roiURL=lang=>site+'/roi-calculator/'+roiPaths[lang];
+const finopsURL=lang=>site+'/zion-ai-finops/'+roiPaths[lang]+'#main';
 const roiLabels={en:'AI ROI Calculator','pt-BR':'Calculadora de ROI de IA',es:'Calculadora de ROI de IA',fr:'Calculateur de ROI de l’IA',de:'KI-ROI-Rechner'};
 const resourceHeadings={en:'Related resources','pt-BR':'Recursos relacionados (demais itens em inglês)',es:'Recursos relacionados (otros elementos en inglés)',fr:'Ressources associées (autres liens en anglais)',de:'Verwandte Ressourcen (weitere Links auf Englisch)'};
 const fixtures=Object.fromEntries(Object.values(data).map(l=>[url(l),fs.readFileSync(path.join(__dirname,'..',l.route?'index-'+l.route+'.html':'index.html'),'utf8')]));
@@ -29,6 +30,10 @@ function checkPlans(){
   assert.deepEqual(roi.map(([,href,attrs,label])=>[href,attrs,label]),[[roiURL(lang),' lang="'+lang+'"'+(lang==='en'?'':' hreflang="'+lang+'"'),roiLabels[lang]]],lang);
   const discovery=[...page.matchAll(/<a href="(https:\/\/ziontechgroup\.com\/[^"]*discovery\/#dq)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
   assert.deepEqual(discovery.map(([,href,language,label])=>[href,language,label]),[[site+discoveryPaths[lang],lang,l.copy.at(-1)]],lang);
+  const finops=[...page.matchAll(/<a id="finops-link" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(finops.map(([,href,language,label])=>[href,language,label]),[[finopsURL(lang),lang,l.finopsLabel]],lang);
+  assert.equal(page.split('id="finops-link"').length,2,lang);
+  assert.ok(page.includes(l.finopsNote),lang);
   const related=page.split('<section class="net"><h2>'+resourceHeadings[lang]+'</h2><ul>')[1].split('</ul>')[0];
   assert.equal((related.match(/lang="en"/g)||[]).length,lang==='en'?17:16,lang);
  }
@@ -66,6 +71,7 @@ async function check(){
    const discoveryRequest=discovery.split('#')[0];
    const cloud=site+'/cloud-cost-estimator/'+(l.route?'index-'+l.route+'.html':'');
    const cloudUrl=cloud+'#estimator-title';
+   const finops=finopsURL(lang),finopsRequest=finops.split('#')[0];
    const requests=[];
    await page.route('**/*',r=>{
     const u=r.request().url();requests.push(u);
@@ -74,6 +80,7 @@ async function check(){
     if(u===roiURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>ROI fixture</h1></main></html>'});
     if(u===plansURL(lang))return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plansLang(lang)+'"><head><link rel="canonical" href="'+u+'"></head><main><h1>Plans stub</h1></main></html>'});
     if(u===discoveryRequest)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discoveryRequest+'"></head><main><h1>Discovery stub</h1><section id="dq">Free questionnaire</section></main></html>'});
+    if(u===finopsRequest)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+finopsRequest+'"></head><main id="main" tabindex="-1"><section id="cost-per-accepted"><h1>Cost per accepted result fixture</h1><p>50 ÷ 90 = 40 ÷ 72</p></section></main></html>'});
     if(u===cloud)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1 id="estimator-title" tabindex="-1">Cloud estimator fixture</h1></html>'});
     if(u===directory)return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><h1>Directory fixture</h1></html>'});
     return r.abort();
@@ -131,6 +138,29 @@ async function check(){
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    await page.goBack();
    console.log(lang+' '+width+'px: contextual cloud return reached native focus in the same language');
+   // Chromium restores earlier form values on history traversal; explicitly establish the fictional defaults before checking the new roundtrip.
+   await page.goto(url(l)+'#cost-comparison');
+   for(const [i,v] of cases[0][0].entries())await page.locator('#'+ids[i]).fill(v);
+   assert.deepEqual(await page.locator('input').evaluateAll(xs=>xs.map(x=>x.value)),cases[0][0]);
+   assert.equal(await page.locator('#res').innerText(),'');
+   await page.locator('#cloud-cost-return').press('Tab');
+   const finopsLink=page.locator('#finops-link:focus');
+   assert.equal(await finopsLink.getAttribute('href'),finops);
+   assert.equal(await finopsLink.getAttribute('hreflang'),lang);
+   assert.equal(await finopsLink.innerText(),l.finopsLabel);
+   assert.equal(await finopsLink.locator('xpath=..').innerText(),l.finopsLabel+'. '+l.finopsNote);
+   assert.equal(await finopsLink.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+   await Promise.all([page.waitForURL(finops),page.keyboard.press('Enter')]);
+   await page.waitForFunction(()=>document.activeElement?.id==='main',undefined,{timeout:5000});
+   assert.equal(await page.locator('html').getAttribute('lang'),lang);
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),finopsRequest);
+   assert.equal(await page.locator('#cost-per-accepted').isVisible(),true);
+   assert.equal(await page.locator('form,input,textarea,button,select').count(),0);
+   await page.goBack();
+   assert.equal(page.url(),url(l)+'#cost-comparison');
+   assert.deepEqual(await page.locator('input').evaluateAll(xs=>xs.map(x=>x.value)),['10000','800','400','30']);
+   assert.equal(await page.locator('#res').innerText(),'');
+   console.log(lang+' '+width+'px: native FinOps cost-per-accepted guide and return, local inputs untouched');
    const resources=page.locator('.net ul a');
    assert.equal(await resources.count(),17);
    const roiLink=resources.nth(2);
@@ -157,14 +187,14 @@ async function check(){
    assert.equal(await page.locator('html').getAttribute('lang'),lang);
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discoveryRequest);
    assert.equal(await page.locator('#dq').isVisible(),true);
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest));
    console.log(lang+' '+width+'px: native Plans → localized Discovery fixture');
    await page.goto(url(l)+'#cost-comparison');
    await plans.press('Enter');
    await page.waitForURL(plansURL(lang));
    assert.equal(await page.locator('html').getAttribute('lang'),plansLang(lang));
    assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plansURL(lang));
-   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===plansURL(lang)));
+   assert(requests.every(u=>Object.hasOwn(fixtures,u)||u===directory||u===cloud||u===discoveryRequest||u===roiURL(lang)||u===finopsRequest||u===plansURL(lang)));
    console.log(lang+' '+width+'px: keyboard Plans destination language verified');
    await page.close();
   }
